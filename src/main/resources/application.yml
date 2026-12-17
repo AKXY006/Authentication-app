@@ -1,0 +1,12 @@
+
+# Main Configuration
+
+spring:
+  application:
+    name: authentication-app
+
+  profiles:
+    active: dev
+
+server:
+  port: 8082
