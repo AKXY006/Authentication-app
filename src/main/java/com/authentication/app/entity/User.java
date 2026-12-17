@@ -46,7 +46,7 @@ public class User {
 	private String name;
 	private String password;
 	private String image;
-	private boolean enable = true;
+	private boolean enable = true;           //active or not
 	private Instant createAt = Instant.now();
 	private Instant updateAt = Instant.now();
 	

@@ -1,5 +1,7 @@
 package com.authentication.app.services;
 
+import java.util.UUID;
+
 import com.authentication.app.dto.UserDto;
 
 public interface UserServices {
@@ -15,6 +17,9 @@ public interface UserServices {
 	
 	//get user by id
 	UserDto getUserById(String userId);
+	
+	//delete user
+	void  deleteUser(String userId);
 	
 	//get all user
 	Iterable<UserDto> getAllUser();

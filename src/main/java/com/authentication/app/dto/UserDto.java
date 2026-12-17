@@ -23,7 +23,7 @@ public class UserDto {
 	private String name;
 	private String password;
 	private String image;
-	private boolean enable = true;
+	private Boolean enable = true;
 	private Instant createAt = Instant.now();
 	private Instant updateAt = Instant.now();
 	private Provider provider = Provider.LOCAL; 

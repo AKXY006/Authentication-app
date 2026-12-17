@@ -1,16 +1,19 @@
-package com.authentication.app.services;
+package com.authentication.app.services.impl;
+
+import java.time.Instant;
+import java.util.UUID;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import com.authentication.app.dto.UserDto;
 import com.authentication.app.entity.Provider;
 import com.authentication.app.entity.User;
 import com.authentication.app.exception.ResourceNotFoundException;
+import com.authentication.app.helper.UserHelper;
 import com.authentication.app.repository.UserRepository;
+import com.authentication.app.services.UserServices;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +31,6 @@ public class UserServiceImpl implements UserServices{
 		if(userDto.getEmail() == null || userDto.getEmail().isBlank()) {
 			throw new IllegalArgumentException("Email is required");
 		} 
-		
 		if(userRepository.existsByEmail(userDto.getEmail())){
 			throw new IllegalArgumentException("Email already exists");
 		}
@@ -65,18 +67,50 @@ public class UserServiceImpl implements UserServices{
 		            .orElseThrow(() -> new ResourceNotFoundException("Email not found"));
 		return modelMapper.map(user, UserDto.class);
 	}
-
+	
 	@Override
-	public UserDto updateUser(UserDto userDto, String userId) {
-		// TODO Auto-generated method stub
-		return null;
+	@Transactional
+	public void deleteUser(String userId) {
+		
+		UUID uId = UserHelper.parseUuid(userId);
+		User user = userRepository
+				.findById(uId)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found with given id"));
+		        userRepository.delete(user);
 	}
-
+	
 	@Override
+	@Transactional(readOnly = true)
 	public UserDto getUserById(String userId) {
-		// TODO Auto-generated method stub
-		return null;
+		
+		User user = userRepository
+				.findById(UserHelper.parseUuid(userId))
+				.orElseThrow(() -> new ResourceNotFoundException("User not found with given id"));
+		
+		return modelMapper.map(user, UserDto.class); 
+		
 	}
 
-
+	@Override
+	@Transactional
+	public UserDto updateUser(UserDto userDto, String userId) {
+		UUID uuid = UserHelper.parseUuid(userId);
+		
+		User user = userRepository
+				.findById(uuid)
+				.orElseThrow(() -> new ResourceNotFoundException("User not found with given id"));
+		
+		if(userDto.getName() != null)  user.setName(userDto.getName());
+		if(userDto.getPassword() != null) user.setPassword(userDto.getPassword());
+		if(userDto.getImage() != null) user.setImage(userDto.getImage());
+		if(userDto.getProvider() != null) user.setProvider(userDto.getProvider());
+		if (userDto.getEnable() != null) user.setEnable(userDto.getEnable());
+		
+		user.setUpdateAt(Instant.now());
+		
+		
+		User updateUser = userRepository.save(user);
+		
+		return modelMapper.map(updateUser, UserDto.class);
+	}
 }
