@@ -1,7 +1,5 @@
 package com.authentication.app.services;
 
-import java.util.UUID;
-
 import com.authentication.app.dto.UserDto;
 
 public interface UserServices {
